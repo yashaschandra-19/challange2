@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wristband Bike & Car Dashboard</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; background: #f5f7fa; color: #333;
+  }
+  header {
+    background-color: #005f73;
+    color: white;
+    padding: 1rem 2rem;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+  }
+  main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  section {
+    background: white;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+  }
+  h2 {
+    margin-top: 0;
+    color: #0a9396;
+  }
+
+  /* Bikes & Cars status grid */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 1rem;
+  }
+  .status-card {
+    background: #e0fbfc;
+    border-radius: 6px;
+    padding: 1rem;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+  }
+  .status-card h3 {
+    margin: 0 0 0.5rem 0;
+  }
+  .status-indicator {
+    font-weight: bold;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    color: white;
+  }
+  .online {
+    background: #38a169;
+  }
+  .offline {
+    background: #e53e3e;
+  }
+
+  /* File Upload */
+  #upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  #upload-form input[type="file"] {
+    padding: 0.4rem;
+  }
+  #upload-list {
+    margin-top: 1rem;
+  }
+  #upload-list ul {
+    list-style-type: none;
+    padding-left: 0;
+  }
+  #upload-list li {
+    background: #caf0f8;
+    padding: 0.5rem;
+    margin-bottom: 0.3rem;
+    border-radius: 4px;
+    word-break: break-word;
+  }
+
+  /* Team members */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 1rem;
+  }
+  .team-member {
+    background: #94d2bd;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    color: #023047;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .team-member h3 {
+    margin: 0.5rem 0 0.3rem 0;
+  }
+  .team-member p {
+    margin: 0;
+    font-style: italic;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    main {
+      margin: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wristband-Based Bikes & Cars Dashboard</h1>
+</header>
+<main>
+  <!-- Status Section -->
+  <section>
+    <h2>Vehicle Status</h2>
+    <div class="status-grid" id="vehicle-status">
+      <!-- JS will populate this -->
+    </div>
+  </section>
+
+  <!-- File Upload Section -->
+  <section>
+    <h2>Upload Files</h2>
+    <form id="upload-form">
+      <input type="file" id="file-input" multiple />
+      <button type="button" id="upload-btn">Upload</button>
+    </form>
+    <div id="upload-list">
+      <h3>Uploaded Files:</h3>
+      <ul id="file-list"></ul>
+    </div>
+  </section>
+
+  <!-- Team Members Section -->
+  <section>
+    <h2>Team Members</h2>
+    <div class="team-grid" id="team-members">
+      <!-- JS will populate this -->
+    </div>
+  </section>
+</main>
+
+<script>
+  // Sample data for bikes and cars status
+  const vehicles = [
+    { id: 'Bike 01', type: 'Bike', status: 'online', battery: 85 },
+    { id: 'Bike 02', type: 'Bike', status: 'offline', battery: 0 },
+    { id: 'Car 01', type: 'Car', status: 'online', battery: 60 },
+    { id: 'Car 02', type: 'Car', status: 'online', battery: 45 },
+  ];
+
+  // Render vehicle status cards
+  const statusContainer = document.getElementById('vehicle-status');
+  function renderVehicleStatus() {
+    statusContainer.innerHTML = '';
+    vehicles.forEach(vehicle => {
+      const card = document.createElement('div');
+      card.className = 'status-card';
+      card.innerHTML = `
+        <h3>${vehicle.id} (${vehicle.type})</h3>
+        <p>Status: <span class="status-indicator ${vehicle.status === 'online' ? 'online' : 'offline'}">${vehicle.status}</span></p>
+        <p>Battery: ${vehicle.battery}%</p>
+      `;
+      statusContainer.appendChild(card);
+    });
+  }
+  renderVehicleStatus();
+
+  // File Upload handling
+  const fileInput = document.getElementById('file-input');
+  const uploadBtn = document.getElementById('upload-btn');
+  const fileList = document.getElementById('file-list');
+  let uploadedFiles = [];
+
+  uploadBtn.addEventListener('click', () => {
+    const files = fileInput.files;
+    if (!files.length) {
+      alert('Please select files to upload');
+      return;
+    }
+
+    // Simulate upload by adding to uploadedFiles array
+    for (const file of files) {
+      uploadedFiles.push(file.name);
+    }
+    updateFileList();
+    fileInput.value = ''; // clear input
+  });
+
+  function updateFileList() {
+    fileList.innerHTML = '';
+    uploadedFiles.forEach(name => {
+      const li = document.createElement('li');
+      li.textContent = name;
+      fileList.appendChild(li);
+    });
+  }
+
+  // Team members data
+  const teamMembers = [
+    { name: 'Alice Johnson', role: 'Frontend Developer' },
+    { name: 'Bob Smith', role: 'Backend Developer' },
+    { name: 'Carol White', role: 'UI/UX Designer' },
+    { name: 'David Lee', role: 'Project Manager' },
+  ];
+
+  // Render team members
+  const teamContainer = document.getElementById('team-members');
+  function renderTeam() {
+    teamContainer.innerHTML = '';
+    teamMembers.forEach(member => {
+      const card = document.createElement('div');
+      card.className = 'team-member';
+      card.innerHTML = `
+        <h3>${member.name}</h3>
+        <p>${member.role}</p>
+      `;
+      teamContainer.appendChild(card);
+    });
+  }
+  renderTeam();
+</script>
+</body>
+</html>
